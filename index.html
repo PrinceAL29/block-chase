@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlockStop</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        canvas {
+            display: block;
+            width: 100dvw;
+            height: 100dvh;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const ctx = canvas.getContext("2d");
+
+        let x = 0;
+        let y = 0;
+        const boxSize = 50;
+        const pointSize = boxSize / 2;
+        let pointX = getRandomInt(0, canvas.width - pointSize);
+        let pointY = getRandomInt(0, canvas.height - pointSize);
+        const speed = 15;
+        let score = 0
+
+        const keysPressed = {};
+
+        document.addEventListener("keydown", (e) => {
+            keysPressed[e.code] = true;
+        });
+
+        document.addEventListener("keyup", (e) => {
+            keysPressed[e.code] = false;
+        });
+
+        function getRandomInt(min, max) {
+            min = Math.ceil(min);
+            max = Math.floor(max);
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function moveBox() {
+            if (keysPressed["KeyA"]) {
+                x = Math.max(0, x - speed);
+            }
+            if (keysPressed["KeyD"]) {
+                x = Math.min(canvas.width - boxSize, x + speed);
+            }
+            if (keysPressed["KeyW"]) {
+                y = Math.max(0, y - speed);
+            }
+            if (keysPressed["KeyS"]) {
+                y = Math.min(canvas.height - boxSize, y + speed);
+            }
+        }
+
+        function drawBox() {
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "cyan";
+            ctx.fillRect(x, y, boxSize, boxSize);
+            ctx.font = "20px Arial";
+            ctx.fillStyle = "white";
+            ctx.fillText("Score :", (canvas.width - 120) / 2, 50);
+            ctx.fillText(score, (canvas.width + 20) / 2, 50);
+        }
+
+        function randomBox() {
+            ctx.fillStyle = "white"
+            ctx.fillRect(pointX, pointY, pointSize, pointSize);
+        }
+
+        function stopBox() {
+            if (x < pointX + pointSize && x + boxSize > pointX && y < pointY + pointSize && y + boxSize > pointY) {
+                score++;
+                pointX = getRandomInt(0, canvas.width - pointSize);
+                pointY = getRandomInt(0, canvas.height - pointSize);
+            }
+        }
+
+        function gameLoop() {
+            moveBox();
+            drawBox();
+            randomBox();
+            stopBox();
+            requestAnimationFrame(gameLoop);
+        }
+        gameLoop();
+
+    </script>
+
+</body>
+
+</html>
